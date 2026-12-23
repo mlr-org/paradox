@@ -371,3 +371,21 @@ test_that("internal", {
   expect_error(p_dbl(lower = 1, upper = 2, tags = "internal_tuning", "in_tune_fn"))
 })
 
+test_that("Domain documentation examples cover depends", {
+  rd_path = test_path("..", "..", "man", "Domain.Rd")
+  rd = if (file.exists(rd_path)) {
+    tools::parse_Rd(rd_path)
+  } else {
+    tools::Rd_db("paradox")[["Domain.Rd"]]
+  }
+  examples = paste(unlist(rd[vapply(rd, attr, "", "Rd_tag") == "\\examples"]), collapse = "")
+  expect_match(examples, "depends\\s*=")
+  expect_match(examples, "quote\\(")
+  expect_match(examples, "%in%")
+  expect_match(examples, "&&")
+
+  ex_file = tempfile(fileext = ".R")
+  on.exit(unlink(ex_file), add = TRUE)
+  tools::Rd2ex(rd, out = ex_file)
+  expect_error(capture.output(source(ex_file, local = new.env(parent = globalenv()))), NA)
+})

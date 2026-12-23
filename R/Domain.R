@@ -152,6 +152,23 @@
 #'
 #' param_set$disable_internal_tuning("iters")
 #' param_set$values$early_stopping
+#'
+#' # depends:
+#' # Dependencies can be specified using `==`, `%in%`, and `&&` via NSE or `quote()`.
+#' cond_expr = quote(kernel == "polynomial")
+#' params = ps(
+#'   kernel = p_fct(c("linear", "polynomial", "radial")),
+#'   scale = p_lgl(default = TRUE),
+#'   degree = p_int(1, 3, depends = cond_expr),
+#'   gamma = p_dbl(0.1, 10, depends = kernel %in% c("polynomial", "radial") && scale == TRUE),
+#'   coef0 = p_dbl(0, 1, depends = quote(kernel == "polynomial"))
+#' )
+#' print(params$deps)
+#'
+#' # Dependencies are respected during validation and design generation:
+#' params$test(list(kernel = "linear", degree = 2), check_strict = TRUE)
+#' params$test(list(kernel = "polynomial", degree = 2), check_strict = TRUE)
+#' print(generate_design_grid(params, 2))
 #' @family ParamSet construction helpers
 #' @name Domain
 NULL
